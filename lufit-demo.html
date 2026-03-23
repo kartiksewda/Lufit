@@ -1,0 +1,2210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LUFIT — Class. Comfort. Confidence.</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f5f0;
+    --grey: #1a1a1a;
+    --mid: #888;
+    --accent: #c8a96e;
+    --border: rgba(255,255,255,0.08);
+  }
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--white);
+    border-radius: 50%;
+    position: fixed; top:0; left:0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease, background 0.2s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(255,255,255,0.5);
+    border-radius: 50%;
+    position: fixed; top:0; left:0;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.4s cubic-bezier(.16,1,.3,1);
+    mix-blend-mode: difference;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events:none; z-index:9990; opacity:0.5;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top:0; left:0; right:0;
+    display: flex; align-items:center; justify-content:space-between;
+    padding: 24px 48px;
+    z-index: 100;
+    background: linear-gradient(to bottom, rgba(10,10,10,0.9), transparent);
+    backdrop-filter: blur(2px);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 6px;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .nav-links { display:flex; gap:36px; list-style:none; }
+  .nav-links a {
+    color: rgba(245,245,240,0.6);
+    text-decoration: none;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-right { display:flex; gap:20px; align-items:center; }
+  .cart-btn {
+    background: none; border: 1px solid rgba(255,255,255,0.2);
+    color: var(--white); padding: 8px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px; letter-spacing:2px;
+    text-transform: uppercase;
+    cursor: none;
+    transition: all 0.3s;
+    position: relative;
+  }
+  .cart-btn:hover { background: var(--white); color: var(--black); }
+  .cart-count {
+    position:absolute; top:-8px; right:-8px;
+    background: var(--accent); color: var(--black);
+    width:18px; height:18px; border-radius:50%;
+    font-size:10px; display:flex; align-items:center; justify-content:center;
+    font-weight:600;
+  }
+
+  /* PAGES */
+  .page { display:none; min-height:100vh; }
+  .page.active { display:block; }
+
+  /* ========= HOME PAGE ========= */
+  /* HERO */
+  .hero {
+    height: 100vh;
+    display: flex; align-items: flex-end;
+    padding: 0 48px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position:absolute; inset:0;
+    background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #0f0f0f 100%);
+  }
+  .hero-grid {
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 80px 80px;
+    animation: gridMove 20s linear infinite;
+  }
+  @keyframes gridMove {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(80px); }
+  }
+  .hero-img-block { display:none; }
+
+  .hero-content { position:relative; z-index:2; max-width:580px; }
+  .hero-tag {
+    font-size:10px; letter-spacing:5px; text-transform:uppercase;
+    color: var(--accent); margin-bottom:24px;
+    animation: fadeUp 1s ease forwards; opacity:0;
+  }
+  .hero-title {
+    font-family:'Bebas Neue'; font-size:clamp(72px, 10vw, 130px);
+    line-height:0.9; letter-spacing:2px;
+    animation: fadeUp 1s 0.2s ease forwards; opacity:0;
+  }
+  .hero-title em {
+    font-family:'Cormorant Garamond'; font-style:italic;
+    color: rgba(245,245,240,0.4); font-size: 0.75em;
+    display:block;
+  }
+  .hero-sub {
+    margin-top:32px; font-size:13px; color: var(--mid);
+    letter-spacing:1px; line-height:1.8; max-width:360px;
+    animation: fadeUp 1s 0.4s ease forwards; opacity:0;
+  }
+  .hero-ctas {
+    margin-top:48px; display:flex; gap:16px; align-items:center;
+    animation: fadeUp 1s 0.6s ease forwards; opacity:0;
+  }
+  .btn-primary {
+    background: var(--white); color: var(--black);
+    border:none; padding:14px 36px;
+    font-family:'DM Sans'; font-size:11px; letter-spacing:3px;
+    text-transform:uppercase; font-weight:500;
+    cursor:none; transition: all 0.3s;
+  }
+  .btn-primary:hover { background: var(--accent); }
+  .btn-ghost {
+    background:none; color:var(--white);
+    border:1px solid rgba(255,255,255,0.2);
+    padding:14px 36px;
+    font-family:'DM Sans'; font-size:11px; letter-spacing:3px;
+    text-transform:uppercase; font-weight:500;
+    cursor:none; transition:all 0.3s;
+  }
+  .btn-ghost:hover { border-color:var(--white); }
+  .hero-scroll {
+    position:absolute; right:48px; bottom:40px;
+    display:flex; flex-direction:column; align-items:center; gap:12px;
+    font-size:9px; letter-spacing:4px; text-transform:uppercase; color:var(--mid);
+  }
+  .scroll-line {
+    width:1px; height:60px; background:rgba(255,255,255,0.2);
+    position:relative; overflow:hidden;
+  }
+  .scroll-line::after {
+    content:''; position:absolute; top:-100%; left:0;
+    width:1px; height:100%; background:var(--white);
+    animation: scrollDrop 2s ease infinite;
+  }
+  @keyframes scrollDrop { 0%{top:-100%} 100%{top:100%} }
+  @keyframes fadeUp {
+    0%{opacity:0; transform:translateY(30px)}
+    100%{opacity:1; transform:translateY(0)}
+  }
+
+  /* MARQUEE */
+  .marquee-wrap {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    overflow:hidden; padding:16px 0;
+    background: var(--grey);
+  }
+  .marquee-track {
+    display:flex; gap:0; white-space:nowrap;
+    animation: marquee 20s linear infinite;
+  }
+  .marquee-track span {
+    font-family:'Bebas Neue'; font-size:13px; letter-spacing:6px;
+    color:rgba(255,255,255,0.3); padding:0 40px;
+  }
+  .marquee-track span.accent { color: var(--accent); }
+  @keyframes marquee { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+  /* COLLECTIONS */
+  .section { padding: 120px 48px; }
+  .section-label {
+    font-size:10px; letter-spacing:5px; text-transform:uppercase;
+    color: var(--accent); margin-bottom:16px;
+  }
+  .section-title {
+    font-family:'Bebas Neue'; font-size:clamp(40px, 5vw, 64px);
+    letter-spacing:2px; margin-bottom:64px;
+  }
+  .collection-grid {
+    display:grid; grid-template-columns:1fr 1fr 1fr; gap:2px;
+  }
+  .collection-card {
+    position:relative; overflow:hidden; cursor:none;
+    aspect-ratio: 3/4;
+    background: var(--grey);
+  }
+  .collection-card:first-child { grid-row: span 2; aspect-ratio:unset; }
+  .card-img {
+    width:100%; height:100%;
+    background: linear-gradient(160deg, #1c1c1c, #111);
+    transition: transform 0.8s cubic-bezier(.16,1,.3,1);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .card-img-label { display:none; }
+  .collection-card:hover .card-img { transform:scale(1.06); }
+  .card-overlay {
+    position:absolute; inset:0;
+    background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 60%);
+    display:flex; flex-direction:column; justify-content:flex-end;
+    padding:28px;
+  }
+  .card-tag { font-size:9px; letter-spacing:4px; text-transform:uppercase; color:var(--accent); margin-bottom:8px; }
+  .card-name { font-family:'Bebas Neue'; font-size:28px; letter-spacing:2px; }
+  .card-count { font-size:11px; color:var(--mid); margin-top:4px; }
+
+  /* PRODUCTS */
+  .products-grid {
+    display:grid; grid-template-columns:repeat(4,1fr); gap:24px;
+  }
+  .product-card {
+    cursor:none; group: product;
+  }
+  .product-img {
+    aspect-ratio:3/4; background:var(--grey);
+    overflow:hidden; position:relative; margin-bottom:16px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .product-img-inner {
+    width:100%; height:100%;
+    background: linear-gradient(160deg, #1e1e1e, #131313);
+    transition: transform 0.6s cubic-bezier(.16,1,.3,1);
+  }
+  .product-card:hover .product-img-inner { transform:scale(1.05); }
+  .product-add {
+    position:absolute; bottom:0; left:0; right:0;
+    background: rgba(10,10,10,0.95);
+    padding:14px; text-align:center;
+    font-size:10px; letter-spacing:3px; text-transform:uppercase;
+    transform:translateY(100%); transition:transform 0.3s ease;
+    border-top:1px solid rgba(255,255,255,0.1);
+  }
+  .product-card:hover .product-add { transform:translateY(0); }
+  .product-name { font-size:13px; letter-spacing:1px; margin-bottom:6px; }
+  .product-price { font-size:13px; color:var(--accent); }
+  .product-meta { display:flex; justify-content:space-between; align-items:center; }
+
+  /* BRAND STORY */
+  .story-section {
+    padding:120px 48px;
+    display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center;
+  }
+  .story-img {
+    aspect-ratio:4/5;
+    background: linear-gradient(160deg, #1a1a1a, #0f0f0f);
+    position:relative; overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .story-img-text { display:none; }
+  .story-line {
+    width:40px; height:1px; background:var(--accent); margin-bottom:32px;
+  }
+  .story-text h2 {
+    font-family:'Cormorant Garamond'; font-size:clamp(36px,4vw,52px);
+    font-weight:300; line-height:1.2; margin-bottom:32px;
+  }
+  .story-text h2 em { font-style:italic; color:rgba(245,245,240,0.5); }
+  .story-text p {
+    font-size:14px; line-height:2; color:var(--mid); margin-bottom:20px;
+  }
+
+  /* INSTAGRAM */
+  .insta-section { padding:80px 48px; }
+  .insta-header { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:40px; }
+  .insta-handle { font-family:'Bebas Neue'; font-size:20px; letter-spacing:4px; color:var(--mid); }
+  .insta-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:3px; }
+  .insta-item {
+    aspect-ratio:1;
+    background: var(--grey);
+    overflow:hidden; cursor:none; position:relative;
+    border: 1px solid var(--border);
+  }
+  .insta-item:hover::after {
+    content:''; position:absolute; inset:0;
+    background:rgba(200,169,110,0.2);
+    transition:0.3s;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding:64px 48px;
+    display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:48px;
+  }
+  .footer-brand { font-family:'Bebas Neue'; font-size:40px; letter-spacing:6px; margin-bottom:20px; }
+  .footer-tagline { font-size:12px; color:var(--mid); line-height:2; }
+  .footer-col h4 { font-size:10px; letter-spacing:4px; text-transform:uppercase; color:var(--accent); margin-bottom:20px; }
+  .footer-col ul { list-style:none; }
+  .footer-col li { margin-bottom:12px; }
+  .footer-col a { color:var(--mid); text-decoration:none; font-size:12px; transition:color 0.2s; }
+  .footer-col a:hover { color:var(--white); }
+  .footer-bottom {
+    border-top:1px solid var(--border); padding:24px 48px;
+    display:flex; justify-content:space-between;
+    font-size:11px; color:var(--mid);
+  }
+
+  /* ========= PRODUCT PAGE ========= */
+  .product-page-wrap {
+    padding: 120px 48px 80px;
+    display:grid; grid-template-columns:1fr 1fr; gap:80px; min-height:100vh;
+  }
+  .product-gallery { position:sticky; top:100px; height:fit-content; }
+  .main-img {
+    aspect-ratio:3/4; background:var(--grey);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Bebas Neue'; font-size:64px; color:rgba(255,255,255,0.05); letter-spacing:4px;
+    margin-bottom:12px;
+  }
+  .thumb-row { display:flex; gap:8px; }
+  .thumb {
+    width:72px; aspect-ratio:1; background:var(--grey);
+    cursor:none; border:1px solid transparent; transition:border-color 0.2s;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Bebas Neue'; font-size:16px; color:rgba(255,255,255,0.1);
+  }
+  .thumb.active { border-color:rgba(255,255,255,0.4); }
+  .product-info-wrap { padding-top:20px; }
+  .product-brand-tag { font-size:10px; letter-spacing:4px; text-transform:uppercase; color:var(--accent); margin-bottom:12px; }
+  .product-title-lg { font-family:'Bebas Neue'; font-size:52px; letter-spacing:2px; margin-bottom:8px; }
+  .product-subtitle { font-size:13px; color:var(--mid); margin-bottom:24px; }
+  .product-price-lg { font-size:28px; font-family:'Cormorant Garamond'; margin-bottom:32px; }
+  .product-price-lg .original { font-size:16px; color:var(--mid); text-decoration:line-through; margin-left:12px; }
+  .size-label { font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--mid); margin-bottom:12px; }
+  .size-grid { display:flex; gap:8px; margin-bottom:32px; flex-wrap:wrap; }
+  .size-btn {
+    width:48px; height:48px; background:none;
+    border:1px solid rgba(255,255,255,0.15);
+    color:var(--white); font-family:'DM Sans'; font-size:12px;
+    cursor:none; transition:all 0.2s;
+  }
+  .size-btn:hover, .size-btn.active { border-color:var(--white); background:var(--white); color:var(--black); }
+  .size-btn.sold { opacity:0.2; cursor:not-allowed; text-decoration:line-through; }
+  .qty-row { display:flex; gap:16px; align-items:center; margin-bottom:24px; }
+  .qty-wrap { display:flex; align-items:center; border:1px solid rgba(255,255,255,0.15); }
+  .qty-btn {
+    width:40px; height:48px; background:none; border:none;
+    color:var(--white); font-size:20px; cursor:none;
+    transition:background 0.2s;
+  }
+  .qty-btn:hover { background:rgba(255,255,255,0.05); }
+  .qty-num { width:48px; text-align:center; font-size:14px; }
+  .add-to-cart-btn {
+    flex:1; background:var(--white); color:var(--black);
+    border:none; height:48px;
+    font-family:'DM Sans'; font-size:11px; letter-spacing:3px; text-transform:uppercase;
+    font-weight:500; cursor:none; transition:background 0.3s;
+  }
+  .add-to-cart-btn:hover { background:var(--accent); }
+  .buy-now-btn {
+    width:100%; background:none; border:1px solid rgba(255,255,255,0.2);
+    color:var(--white); height:48px; margin-bottom:32px;
+    font-family:'DM Sans'; font-size:11px; letter-spacing:3px; text-transform:uppercase;
+    cursor:none; transition:all 0.3s;
+  }
+  .buy-now-btn:hover { border-color:var(--white); }
+  .product-features { border-top:1px solid var(--border); padding-top:24px; }
+  .feature-row {
+    display:flex; align-items:center; gap:12px;
+    font-size:12px; color:var(--mid); padding:10px 0;
+    border-bottom:1px solid var(--border);
+  }
+  .feature-icon { font-size:16px; }
+
+  /* ========= CART ========= */
+  .cart-page-wrap { padding:120px 48px 80px; max-width:900px; margin:0 auto; }
+  .cart-title { font-family:'Bebas Neue'; font-size:56px; letter-spacing:2px; margin-bottom:48px; }
+  .cart-item {
+    display:grid; grid-template-columns:80px 1fr auto;
+    gap:24px; align-items:center;
+    padding:24px 0; border-bottom:1px solid var(--border);
+  }
+  .cart-item-img {
+    width:80px; height:96px; background:var(--grey);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Bebas Neue'; font-size:14px; color:rgba(255,255,255,0.1);
+  }
+  .cart-item-name { font-size:14px; margin-bottom:6px; }
+  .cart-item-meta { font-size:11px; color:var(--mid); letter-spacing:1px; }
+  .cart-item-price { font-size:16px; font-family:'Cormorant Garamond'; }
+  .cart-summary {
+    margin-top:40px; padding:32px; background:var(--grey);
+    border:1px solid var(--border);
+  }
+  .summary-row {
+    display:flex; justify-content:space-between;
+    font-size:13px; padding:10px 0; border-bottom:1px solid var(--border);
+    color:var(--mid);
+  }
+  .summary-row.total {
+    font-size:18px; color:var(--white); font-family:'Cormorant Garamond';
+    border-bottom:none; margin-top:8px;
+  }
+  .checkout-btn {
+    width:100%; background:var(--white); color:var(--black);
+    border:none; padding:18px; margin-top:24px;
+    font-family:'DM Sans'; font-size:11px; letter-spacing:4px;
+    text-transform:uppercase; font-weight:500; cursor:none;
+    transition:background 0.3s;
+  }
+  .checkout-btn:hover { background:var(--accent); }
+  .trust-badges {
+    display:flex; gap:24px; margin-top:20px; justify-content:center;
+  }
+  .badge { font-size:10px; color:var(--mid); letter-spacing:2px; display:flex; align-items:center; gap:6px; }
+
+  /* ========= CHECKOUT ========= */
+  .checkout-wrap { padding:100px 48px 80px; display:grid; grid-template-columns:1fr 420px; gap:64px; }
+  .checkout-title { font-family:'Bebas Neue'; font-size:48px; letter-spacing:2px; margin-bottom:40px; }
+  .checkout-steps {
+    display:flex; gap:0; margin-bottom:40px; border-bottom:1px solid var(--border);
+  }
+  .step-tab {
+    padding:14px 24px; font-size:10px; letter-spacing:3px; text-transform:uppercase;
+    color:var(--mid); border-bottom:2px solid transparent; margin-bottom:-1px;
+    cursor:none; transition:all 0.2s;
+  }
+  .step-tab.active { color:var(--white); border-bottom-color:var(--white); }
+  .step-tab.done { color:var(--accent); }
+  .form-section { display:none; }
+  .form-section.active { display:block; }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+  .form-group { display:flex; flex-direction:column; gap:8px; margin-bottom:16px; }
+  .form-label { font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--mid); }
+  .form-input {
+    background:none; border:1px solid rgba(255,255,255,0.15);
+    color:var(--white); padding:14px 16px;
+    font-family:'DM Sans'; font-size:13px;
+    transition:border-color 0.2s; outline:none;
+  }
+  .form-input:focus { border-color:rgba(255,255,255,0.5); }
+  .form-input.error, .form-select.error {
+    border-color: #e05a5a !important;
+    background: rgba(224,90,90,0.05);
+  }
+  .form-input.error::placeholder { color: rgba(224,90,90,0.5); }
+  .form-input::placeholder { color:rgba(255,255,255,0.2); }
+  .form-select {
+    background:var(--black); border:1px solid rgba(255,255,255,0.15);
+    color:var(--white); padding:14px 16px;
+    font-family:'DM Sans'; font-size:13px; outline:none;
+  }
+  .shipping-options { display:flex; flex-direction:column; gap:12px; margin-bottom:24px; }
+  .shipping-opt {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:16px; border:1px solid rgba(255,255,255,0.1);
+    cursor:none; transition:border-color 0.2s;
+  }
+  .shipping-opt.selected { border-color:rgba(255,255,255,0.5); }
+  .shipping-opt-left { display:flex; align-items:center; gap:12px; }
+  .radio-dot {
+    width:16px; height:16px; border-radius:50%;
+    border:1px solid rgba(255,255,255,0.3);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .radio-dot.checked::after {
+    content:''; width:8px; height:8px; border-radius:50%; background:var(--white);
+  }
+  .shipping-name { font-size:13px; }
+  .shipping-days { font-size:11px; color:var(--mid); }
+  .shipping-price { font-size:13px; }
+  .payment-icons { display:flex; gap:8px; margin-bottom:24px; }
+  .pay-icon {
+    padding:8px 14px; border:1px solid rgba(255,255,255,0.1);
+    font-size:10px; letter-spacing:1px; color:var(--mid);
+  }
+  .card-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .form-next-btn {
+    background:var(--white); color:var(--black);
+    border:none; padding:16px 40px; margin-top:24px;
+    font-family:'DM Sans'; font-size:11px; letter-spacing:3px;
+    text-transform:uppercase; font-weight:500; cursor:none;
+    transition:background 0.3s;
+  }
+  .form-next-btn:hover { background:var(--accent); }
+
+  /* ORDER SUMMARY SIDEBAR */
+  .order-sidebar { padding-top:80px; }
+  .sidebar-title { font-size:10px; letter-spacing:4px; text-transform:uppercase; color:var(--mid); margin-bottom:24px; }
+  .sidebar-item { display:flex; gap:16px; margin-bottom:20px; align-items:center; }
+  .sidebar-img { width:64px; height:80px; background:var(--grey); flex-shrink:0; }
+  .sidebar-item-name { font-size:12px; margin-bottom:4px; }
+  .sidebar-item-meta { font-size:11px; color:var(--mid); }
+  .sidebar-item-price { margin-left:auto; font-size:13px; font-family:'Cormorant Garamond'; }
+  .sidebar-divider { border:none; border-top:1px solid var(--border); margin:20px 0; }
+  .sidebar-total-row { display:flex; justify-content:space-between; font-size:13px; color:var(--mid); margin-bottom:10px; }
+  .sidebar-grand { display:flex; justify-content:space-between; font-size:20px; font-family:'Cormorant Garamond'; }
+
+  /* ORDER SUCCESS */
+  .success-wrap {
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+    flex-direction:column; text-align:center; padding:48px;
+  }
+  .success-icon { font-size:64px; margin-bottom:32px; animation: popIn 0.6s cubic-bezier(.16,1.5,.3,1) forwards; }
+  @keyframes popIn { 0%{transform:scale(0)} 100%{transform:scale(1)} }
+  .success-title { font-family:'Bebas Neue'; font-size:64px; letter-spacing:4px; margin-bottom:16px; }
+  .success-sub { font-size:14px; color:var(--mid); line-height:2; margin-bottom:48px; max-width:400px; }
+  .order-num { font-size:10px; letter-spacing:4px; text-transform:uppercase; color:var(--accent); margin-bottom:8px; }
+  .success-actions { display:flex; gap:16px; }
+
+  /* TOAST */
+  .toast {
+    position:fixed; bottom:40px; left:50%; transform:translateX(-50%) translateY(100px);
+    background:var(--white); color:var(--black);
+    padding:14px 32px; font-size:11px; letter-spacing:2px; text-transform:uppercase;
+    z-index:9000; transition:transform 0.4s cubic-bezier(.16,1,.3,1);
+    pointer-events:none;
+  }
+  .toast.show { transform:translateX(-50%) translateY(0); }
+
+  /* ANNOUNCEMENT BAR */
+  .announce-bar {
+    background: var(--accent); color: var(--black);
+    text-align:center; padding:10px 20px;
+    font-size:11px; letter-spacing:3px; text-transform:uppercase;
+    font-weight:500; position:relative; z-index:200;
+  }
+  .announce-bar a { color:var(--black); text-decoration:underline; margin-left:8px; }
+  .announce-close {
+    position:absolute; right:16px; top:50%; transform:translateY(-50%);
+    background:none; border:none; cursor:none;
+    font-size:16px; color:var(--black); opacity:0.6; line-height:1;
+    padding:4px 8px; transition:opacity 0.2s;
+  }
+  .announce-close:hover { opacity:1; }
+
+  /* CHECKOUT PROGRESS BAR */
+  .checkout-progress {
+    display:flex; align-items:center; justify-content:center;
+    gap:0; padding:28px 48px 0; margin-bottom:8px;
+  }
+  .progress-step {
+    display:flex; align-items:center; gap:10px;
+    font-size:11px; letter-spacing:2px; text-transform:uppercase;
+    color: var(--mid);
+  }
+  .progress-step.active { color:var(--white); }
+  .progress-step.done { color:var(--accent); }
+  .progress-dot {
+    width:28px; height:28px; border-radius:50%;
+    border:1px solid rgba(255,255,255,0.15);
+    display:flex; align-items:center; justify-content:center;
+    font-size:11px;
+  }
+  .progress-step.active .progress-dot { border-color:var(--white); background:var(--white); color:var(--black); font-weight:600; }
+  .progress-step.done .progress-dot { border-color:var(--accent); background:var(--accent); color:var(--black); }
+  .progress-line { width:60px; height:1px; background:rgba(255,255,255,0.1); margin:0 8px; }
+  .progress-line.done { background:var(--accent); }
+
+  /* RAZORPAY MODAL */
+  .rz-overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,0.85);
+    z-index:8000; display:flex; align-items:center; justify-content:center;
+    opacity:0; pointer-events:none; transition:opacity 0.3s;
+  }
+  .rz-overlay.open { opacity:1; pointer-events:all; }
+  .rz-modal {
+    background:#fff; color:#333; width:400px; border-radius:4px;
+    overflow:hidden; transform:translateY(20px);
+    transition:transform 0.3s cubic-bezier(.16,1,.3,1);
+    font-family:'DM Sans', sans-serif;
+  }
+  .rz-overlay.open .rz-modal { transform:translateY(0); }
+  .rz-header {
+    background:#072654; padding:16px 20px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .rz-logo {
+    display:flex; align-items:center; gap:10px;
+  }
+  .rz-logo-icon {
+    width:32px; height:32px; background:#3395FF; border-radius:4px;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; color:#fff; font-size:14px; letter-spacing:-1px;
+  }
+  .rz-brand { color:#fff; font-size:14px; font-weight:500; }
+  .rz-secure { color:rgba(255,255,255,0.5); font-size:10px; letter-spacing:1px; }
+  .rz-amount-block { text-align:right; }
+  .rz-amount-label { color:rgba(255,255,255,0.5); font-size:10px; }
+  .rz-amount-val { color:#fff; font-size:18px; font-weight:600; }
+  .rz-body { padding:20px; }
+  .rz-method-tabs { display:flex; border-bottom:1px solid #eee; margin-bottom:20px; }
+  .rz-tab {
+    padding:10px 14px; font-size:12px; color:#666; cursor:pointer;
+    border-bottom:2px solid transparent; transition:all 0.2s; white-space:nowrap;
+  }
+  .rz-tab.active { color:#3395FF; border-bottom-color:#3395FF; font-weight:500; }
+  .rz-upi-section { padding:4px 0; }
+  .rz-upi-apps { display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; }
+  .rz-app-btn {
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    padding:10px 14px; border:1px solid #e0e0e0; border-radius:6px;
+    cursor:pointer; transition:border-color 0.2s; flex:1; min-width:70px;
+  }
+  .rz-app-btn:hover { border-color:#3395FF; }
+  .rz-app-btn.selected { border-color:#3395FF; background:#f0f7ff; }
+  .rz-app-icon { font-size:22px; }
+  .rz-app-name { font-size:10px; color:#666; font-weight:500; }
+  .rz-divider { text-align:center; font-size:11px; color:#aaa; margin:12px 0; position:relative; }
+  .rz-divider::before, .rz-divider::after {
+    content:''; position:absolute; top:50%; width:42%; height:1px; background:#eee;
+  }
+  .rz-divider::before { left:0; } .rz-divider::after { right:0; }
+  .rz-input {
+    width:100%; border:1px solid #ddd; border-radius:4px;
+    padding:12px 14px; font-size:13px; font-family:'DM Sans',sans-serif;
+    outline:none; transition:border-color 0.2s; margin-bottom:12px;
+  }
+  .rz-input:focus { border-color:#3395FF; }
+  .rz-pay-btn {
+    width:100%; background:#3395FF; color:#fff; border:none;
+    padding:14px; border-radius:4px; font-size:13px; font-weight:500;
+    font-family:'DM Sans',sans-serif; cursor:pointer; transition:background 0.2s;
+  }
+  .rz-pay-btn:hover { background:#1a7de8; }
+  .rz-footer-note {
+    text-align:center; font-size:10px; color:#aaa; margin-top:12px;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+  }
+  .rz-close { color:rgba(255,255,255,0.5); font-size:20px; cursor:pointer; background:none; border:none; }
+
+  /* PINCODE CHECKER */
+  .pincode-row { display:flex; gap:8px; margin-bottom:24px; }
+  .pincode-input {
+    flex:1; background:none; border:1px solid rgba(255,255,255,0.15);
+    color:var(--white); padding:10px 14px; font-family:'DM Sans'; font-size:12px; outline:none;
+  }
+  .pincode-btn {
+    background:none; border:1px solid rgba(255,255,255,0.3);
+    color:var(--white); padding:10px 18px; font-family:'DM Sans';
+    font-size:11px; letter-spacing:2px; text-transform:uppercase; cursor:none;
+    transition:all 0.2s;
+  }
+  .pincode-btn:hover { background:var(--white); color:var(--black); }
+  .pincode-result { font-size:12px; color:#6fba6f; margin-top:-18px; margin-bottom:16px; display:none; }
+
+  /* URGENCY + SOCIAL PROOF */
+  .urgency-bar {
+    background: rgba(200,169,110,0.1); border:1px solid rgba(200,169,110,0.25);
+    padding:10px 14px; margin-bottom:20px; display:flex; align-items:center; gap:10px;
+    font-size:12px;
+  }
+  .urgency-dot { width:8px; height:8px; border-radius:50%; background:#e05a5a; animation:pulse 1.5s infinite; flex-shrink:0; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .social-proof { font-size:11px; color:var(--mid); margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+
+  /* STAR RATING */
+  .stars { color: var(--accent); font-size:14px; letter-spacing:1px; }
+  .rating-text { font-size:11px; color:var(--mid); }
+
+  /* EXPRESS CHECKOUT */
+  .express-checkout { margin-bottom:24px; }
+  .express-label { font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--mid); text-align:center; margin-bottom:12px; }
+  .express-btns { display:flex; gap:8px; }
+  .express-btn {
+    flex:1; padding:12px; border:1px solid rgba(255,255,255,0.15);
+    background:none; color:var(--white); font-size:12px; font-weight:500;
+    cursor:none; transition:all 0.2s; display:flex; align-items:center; justify-content:center; gap:6px;
+  }
+  .express-btn:hover { border-color:rgba(255,255,255,0.4); background:rgba(255,255,255,0.04); }
+  .express-divider { text-align:center; font-size:10px; color:var(--mid); letter-spacing:2px; margin:16px 0; position:relative; }
+  .express-divider::before, .express-divider::after {
+    content:''; position:absolute; top:50%; width:44%; height:1px; background:var(--border);
+  }
+  .express-divider::before { left:0; } .express-divider::after { right:0; }
+
+  /* PAYMENT METHOD TABS */
+  .pay-method-btn {
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    padding:14px 8px; background:none;
+    border:1px solid rgba(255,255,255,0.1);
+    color:var(--mid); font-family:'DM Sans'; font-size:10px;
+    letter-spacing:1px; cursor:none; transition:all 0.2s;
+  }
+  .pay-method-btn:hover { border-color:rgba(255,255,255,0.3); color:var(--white); }
+  .pay-method-btn.active { border-color:var(--white); color:var(--white); background:rgba(255,255,255,0.04); }
+  .upi-app-btn {
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    padding:12px 16px; background:none;
+    border:1px solid rgba(255,255,255,0.1);
+    color:var(--white); font-family:'DM Sans'; font-size:10px;
+    cursor:none; transition:all 0.2s; min-width:72px;
+  }
+  .upi-app-btn:hover { border-color:rgba(51,149,255,0.5); }
+  .upi-app-btn.active { border-color:#3395ff; background:rgba(51,149,255,0.08); }
+  .bank-btn {
+    padding:12px; background:none;
+    border:1px solid rgba(255,255,255,0.1);
+    color:var(--mid); font-family:'DM Sans'; font-size:12px;
+    cursor:none; transition:all 0.2s; text-align:center;
+  }
+  .bank-btn:hover { border-color:rgba(255,255,255,0.3); color:var(--white); }
+  .bank-btn.active { border-color:var(--white); color:var(--white); background:rgba(255,255,255,0.04); }
+  .pay-method-section { animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:translateY(0)} }
+
+  /* TRACKING STEPS */
+  .track-step {
+    display:flex; gap:0; margin-bottom:32px; position:relative;
+  }
+  .track-dot {
+    width:24px; height:24px; border-radius:50%; flex-shrink:0;
+    margin-right:20px; position:relative; z-index:2; margin-top:2px;
+  }
+  .done-dot { background:var(--accent); border:2px solid var(--accent); }
+  .done-dot::after {
+    content:'✓'; position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    font-size:11px; color:var(--black); font-weight:700;
+  }
+  .active-dot {
+    background:var(--black); border:2px solid var(--white);
+    animation: dotPulse 1.5s ease infinite;
+  }
+  .active-dot::after {
+    content:''; position:absolute; inset:4px;
+    background:var(--white); border-radius:50%;
+  }
+  @keyframes dotPulse { 0%,100%{box-shadow:0 0 0 0 rgba(245,245,240,0.4)} 50%{box-shadow:0 0 0 8px rgba(245,245,240,0)} }
+  .pending-dot { background:var(--black); border:2px solid rgba(255,255,255,0.2); }
+  .track-title { font-size:14px; font-weight:500; margin-bottom:4px; }
+  .track-step.done .track-title { color:var(--accent); }
+  .track-step.active .track-title { color:var(--white); }
+  .track-step:not(.done):not(.active) .track-title { color:var(--mid); }
+  .track-time { font-size:11px; color:var(--mid); letter-spacing:1px; margin-bottom:4px; }
+  .track-desc { font-size:12px; color:rgba(255,255,255,0.35); line-height:1.6; }
+  .track-step.active .track-desc { color:rgba(255,255,255,0.6); }
+
+  /* RESPONSIVE HIDE */
+  @media(max-width:768px) {
+    nav { padding:20px 24px; }
+    .nav-links { display:none; }
+    .section, .story-section { padding:80px 24px; }
+    .hero { padding:0 24px 60px; }
+    .collection-grid { grid-template-columns:1fr 1fr; }
+    .collection-card:first-child { grid-row:span 1; aspect-ratio:3/4; }
+    .products-grid { grid-template-columns:1fr 1fr; }
+    .story-section { grid-template-columns:1fr; }
+    .insta-grid { grid-template-columns:repeat(3,1fr); }
+    footer { grid-template-columns:1fr 1fr; }
+    .product-page-wrap { grid-template-columns:1fr; padding:100px 24px 60px; }
+    .product-gallery { position:static; }
+    .checkout-wrap { grid-template-columns:1fr; padding:100px 24px 60px; }
+    .order-sidebar { display:none; }
+    .cart-page-wrap { padding:100px 24px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="toast" id="toast">Added to cart</div>
+
+<!-- ANNOUNCEMENT BAR -->
+<div class="announce-bar" id="announceBar">
+  🚀 Free Shipping on orders above ₹999 · Use code <strong>LUFIT10</strong> for 10% off
+  <a href="#">Shop Now</a>
+  <button class="announce-close" onclick="document.getElementById('announceBar').style.display='none'">✕</button>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" onclick="showPage('home')" style="cursor:none">LUFIT</a>
+  <ul class="nav-links">
+    <li><a href="#" onclick="showPage('home');return false">Home</a></li>
+    <li><a href="#" onclick="showPage('home');return false">Collections</a></li>
+    <li><a href="#" onclick="showPage('home');return false">New In</a></li>
+    <li><a href="#" onclick="showPage('home');return false">About</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="cart-btn" onclick="showPage('cart')">
+      Cart
+      <span class="cart-count" id="cartCount">2</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ============ HOME PAGE ============ -->
+<div class="page active" id="page-home">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-img-block">
+      <div class="hero-img-placeholder"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-tag">New Collection — 2025</div>
+      <h1 class="hero-title">
+        CLASS<br>
+        <em>meets</em>
+        COMFORT
+      </h1>
+      <p class="hero-sub">Streetwear built for those who move with intention. Minimal in form, maximal in presence.</p>
+      <div class="hero-ctas">
+        <button class="btn-primary" onclick="showPage('home')">Shop Now</button>
+        <button class="btn-ghost" onclick="showPage('lookbook')">View Lookbook</button>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <div class="scroll-line"></div>
+      Scroll
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <span>Class</span><span class="accent">✦</span>
+      <span>Comfort</span><span class="accent">✦</span>
+      <span>Confidence</span><span class="accent">✦</span>
+      <span>Lufit</span><span class="accent">✦</span>
+      <span>New Collection</span><span class="accent">✦</span>
+      <span>Free Shipping</span><span class="accent">✦</span>
+      <span>Premium Fits</span><span class="accent">✦</span>
+      <span>Made Different</span><span class="accent">✦</span>
+      <!-- repeat -->
+      <span>Class</span><span class="accent">✦</span>
+      <span>Comfort</span><span class="accent">✦</span>
+      <span>Confidence</span><span class="accent">✦</span>
+      <span>Lufit</span><span class="accent">✦</span>
+      <span>New Collection</span><span class="accent">✦</span>
+      <span>Free Shipping</span><span class="accent">✦</span>
+      <span>Premium Fits</span><span class="accent">✦</span>
+      <span>Made Different</span><span class="accent">✦</span>
+    </div>
+  </div>
+
+  <!-- COLLECTIONS -->
+  <section class="section">
+    <div class="section-label">Shop by Collection</div>
+    <div class="section-title">Our Drops</div>
+    <div class="collection-grid">
+      <div class="collection-card" onclick="showPage('product')">
+        <div class="card-img"></div>
+        <div class="card-overlay">
+          <div class="card-tag">Bestseller</div>
+          <div class="card-name">The Core Series</div>
+          <div class="card-count">14 Products</div>
+        </div>
+      </div>
+      <div class="collection-card" onclick="showPage('product')">
+        <div class="card-img"></div>
+        <div class="card-overlay">
+          <div class="card-tag">New In</div>
+          <div class="card-name">Street Edit</div>
+          <div class="card-count">8 Products</div>
+        </div>
+      </div>
+      <div class="collection-card" onclick="showPage('product')">
+        <div class="card-img"></div>
+        <div class="card-overlay">
+          <div class="card-tag">Limited</div>
+          <div class="card-name">Monochrome</div>
+          <div class="card-count">6 Products</div>
+        </div>
+      </div>
+      <div class="collection-card" onclick="showPage('product')">
+        <div class="card-img"></div>
+        <div class="card-overlay">
+          <div class="card-tag">Coming Soon</div>
+          <div class="card-name">Sport Utility</div>
+          <div class="card-count">12 Products</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section class="section" style="padding-top:0">
+    <div class="section-label">Featured</div>
+    <div class="section-title">New Arrivals</div>
+    <div class="products-grid">
+      <div class="product-card" onclick="showPage('product')">
+        <div class="product-img">
+          <div class="product-img-inner"></div>
+          <div class="product-add">Quick Add</div>
+        </div>
+        <div class="product-meta">
+          <div class="product-name">Oversized Essential Tee</div>
+        </div>
+        <div class="product-price">₹1,299</div>
+      </div>
+      <div class="product-card" onclick="showPage('product')">
+        <div class="product-img">
+          <div class="product-img-inner"></div>
+          <div class="product-add">Quick Add</div>
+        </div>
+        <div class="product-meta">
+          <div class="product-name">Street Cargo Pants</div>
+        </div>
+        <div class="product-price">₹2,499</div>
+      </div>
+      <div class="product-card" onclick="showPage('product')">
+        <div class="product-img">
+          <div class="product-img-inner"></div>
+          <div class="product-add">Quick Add</div>
+        </div>
+        <div class="product-meta">
+          <div class="product-name">Core Pullover Hoodie</div>
+        </div>
+        <div class="product-price">₹2,199</div>
+      </div>
+      <div class="product-card" onclick="showPage('product')">
+        <div class="product-img">
+          <div class="product-img-inner"></div>
+          <div class="product-add">Quick Add</div>
+        </div>
+        <div class="product-meta">
+          <div class="product-name">Utility Bomber Jacket</div>
+        </div>
+        <div class="product-price">₹3,899</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BRAND STORY -->
+  <section class="story-section">
+    <div class="story-img">
+      <div class="story-img-text"></div>
+    </div>
+    <div class="story-text">
+      <div class="story-line"></div>
+      <h2>Designed for the <em>streets,</em><br>built for the moment.</h2>
+      <p>LUFIT was born from a simple belief — that confidence starts with what you wear. We create pieces that move with you, designed for those who live at the intersection of culture and comfort.</p>
+      <p>Every stitch, every silhouette, every drop is a statement. Not loud. Just certain.</p>
+      <button class="btn-ghost" style="margin-top:16px">Our Story</button>
+    </div>
+  </section>
+
+  <!-- INSTAGRAM -->
+  <section class="insta-section">
+    <div class="insta-header">
+      <div>
+        <div class="section-label">Follow Along</div>
+        <div class="section-title" style="margin-bottom:0; font-size:36px">@lufit.in</div>
+      </div>
+      <a href="https://www.instagram.com/lufit.in" target="_blank" class="insta-handle" style="text-decoration:none; color:var(--mid);">Shop the look →</a>
+    </div>
+    <div class="insta-grid">
+      <div class="insta-item"></div>
+      <div class="insta-item"></div>
+      <div class="insta-item"></div>
+      <div class="insta-item"></div>
+      <div class="insta-item"></div>
+      <div class="insta-item"></div>
+    </div>
+    <!-- Instagram CTA Button -->
+    <div style="text-align:center; margin-top:40px;">
+      <a href="https://www.instagram.com/lufit.in" target="_blank" style="text-decoration:none;">
+        <button style="
+          display:inline-flex; align-items:center; gap:12px;
+          background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045);
+          color:#fff; border:none; padding:16px 40px;
+          font-family:'DM Sans',sans-serif; font-size:12px;
+          letter-spacing:3px; text-transform:uppercase; font-weight:500;
+          cursor:pointer; transition:opacity 0.3s;
+        " onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+          </svg>
+          Follow @lufit.in on Instagram
+        </button>
+      </a>
+    </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div>
+      <div class="footer-brand">LUFIT</div>
+      <div class="footer-tagline">Class. Comfort. Confidence.<br>Free shipping above ₹999 · Easy returns<br>lufit.in</div>
+    </div>
+    <div class="footer-col">
+      <h4>Shop</h4>
+      <ul>
+        <li><a href="#">New Arrivals</a></li>
+        <li><a href="#">Collections</a></li>
+        <li><a href="#">Tees</a></li>
+        <li><a href="#">Bottoms</a></li>
+        <li><a href="#">Hoodies</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Help</h4>
+      <ul>
+        <li><a href="#">Size Guide</a></li>
+        <li><a href="#">Shipping Info</a></li>
+        <li><a href="#">Returns</a></li>
+        <li><a href="#">Track Order</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Brand</h4>
+      <ul>
+        <li><a href="#">About Lufit</a></li>
+        <li><a href="https://www.instagram.com/lufit.in" target="_blank">Instagram</a></li>
+        <li><a href="#">Contact</a></li>
+        <li><a href="#">Careers</a></li>
+      </ul>
+    </div>
+  </footer>
+  <div class="footer-bottom">
+    <span>© 2025 LUFIT. All rights reserved.</span>
+    <span>Razorpay Secured · SSL Protected</span>
+  </div>
+
+</div><!-- /home -->
+
+<!-- ============ PRODUCT PAGE ============ -->
+<div class="page" id="page-product">
+  <div class="product-page-wrap">
+    <div class="product-gallery">
+      <div class="main-img"></div>
+      <div class="thumb-row">
+        <div class="thumb active"></div>
+        <div class="thumb"></div>
+        <div class="thumb"></div>
+        <div class="thumb"></div>
+      </div>
+    </div>
+    <div class="product-info-wrap">
+      <div class="product-brand-tag" id="prod-collection">Lufit · Core Series</div>
+      <div class="product-title-lg" id="prod-name">Oversized<br>Essential Tee</div>
+      <div class="product-subtitle">Heavyweight 280GSM cotton — washed & relaxed fit</div>
+
+      <!-- Stars + Rating -->
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:20px;">
+        <span class="stars">★★★★★</span>
+        <span class="rating-text">4.8 · 127 reviews</span>
+      </div>
+
+      <div class="product-price-lg">
+        <span id="prod-price">₹1,299</span>
+        <span class="original">₹1,799</span>
+        <span style="font-size:14px; color:#6fba6f; font-family:'DM Sans'; margin-left:8px;">28% OFF</span>
+      </div>
+
+      <!-- Urgency -->
+      <div class="urgency-bar">
+        <div class="urgency-dot"></div>
+        <span>Only <strong>3 left</strong> in stock — order soon!</span>
+      </div>
+
+      <!-- Social proof -->
+      <div class="social-proof">🔥 <span>47 people bought this today</span></div>
+      <div class="size-label">Select Size — <a href="#" style="color:var(--accent);text-decoration:none; font-size:10px;">Size Guide</a></div>
+      <div class="size-grid">
+        <button class="size-btn">XS</button>
+        <button class="size-btn">S</button>
+        <button class="size-btn active">M</button>
+        <button class="size-btn">L</button>
+        <button class="size-btn">XL</button>
+        <button class="size-btn sold">XXL</button>
+      </div>
+      <div class="qty-row">
+        <div class="qty-wrap">
+          <button class="qty-btn" onclick="changeQty(-1)">−</button>
+          <div class="qty-num" id="qty">1</div>
+          <button class="qty-btn" onclick="changeQty(1)">+</button>
+        </div>
+        <button class="add-to-cart-btn" onclick="addToCart()">Add to Cart</button>
+      </div>
+      <button class="buy-now-btn" onclick="buyNow()">Buy Now</button>
+
+      <!-- Pincode Checker -->
+      <div style="margin-bottom:24px;">
+        <div class="size-label" style="margin-bottom:10px;">📍 Check Delivery Date</div>
+        <div class="pincode-row">
+          <input class="pincode-input" id="pincodeInput" placeholder="Enter PIN code (e.g. 395001)" maxlength="6"/>
+          <button class="pincode-btn" onclick="checkPincode()">Check</button>
+        </div>
+        <div class="pincode-result" id="pincodeResult">✓ Delivers by <strong>Wed, 26 Mar</strong> — Express available</div>
+      </div>
+      <div class="product-features">
+        <div class="feature-row"><span class="feature-icon">🚚</span> Free shipping on orders above ₹999</div>
+        <div class="feature-row"><span class="feature-icon">↩️</span> Easy 7-day returns</div>
+        <div class="feature-row"><span class="feature-icon">🔒</span> Secure payment via Razorpay</div>
+        <div class="feature-row"><span class="feature-icon">📦</span> Ships within 24–48 hours</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CART PAGE ============ -->
+<div class="page" id="page-cart">
+  <div class="cart-page-wrap">
+    <div id="cart-title" class="cart-title">Your Cart (0)</div>
+    <div id="cart-items-list"></div>
+    <div id="cart-empty" style="display:none; text-align:center; padding:80px 0;">
+      <div style="font-size:48px; margin-bottom:20px;">🛒</div>
+      <div style="font-family:'Bebas Neue'; font-size:32px; letter-spacing:3px; margin-bottom:12px;">Your cart is empty</div>
+      <div style="color:var(--mid); font-size:13px; margin-bottom:32px;">Add some pieces to get started</div>
+      <button class="btn-primary" onclick="showPage('home')">Continue Shopping</button>
+    </div>
+    <div class="cart-summary" id="cart-summary" style="display:none;">
+      <!-- Coupon Code -->
+      <div style="display:flex; gap:8px; margin-bottom:20px;">
+        <input id="coupon-input" class="form-input" placeholder="Enter coupon code (try LUFIT10)" style="flex:1; padding:12px 14px; font-size:12px;"/>
+        <button onclick="applyCoupon()" style="background:none; border:1px solid rgba(255,255,255,0.2); color:var(--white); padding:12px 20px; font-family:'DM Sans'; font-size:11px; letter-spacing:2px; text-transform:uppercase; cursor:none; transition:all 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='none'">Apply</button>
+      </div>
+      <div id="coupon-msg" style="display:none; font-size:12px; margin-bottom:16px; padding:10px 14px; border-radius:2px;"></div>
+      <div class="summary-row"><span>Subtotal</span><span id="cart-subtotal">₹0</span></div>
+      <div class="summary-row"><span>Shipping</span><span id="cart-shipping">₹0</span></div>
+      <div class="summary-row" id="discount-row" style="display:none;"><span id="discount-label">Discount</span><span id="cart-discount" style="color:#6fba6f">−₹0</span></div>
+      <div class="summary-row total"><span>Total</span><span id="cart-total">₹0</span></div>
+      <button class="checkout-btn" onclick="showPage('checkout')">Proceed to Checkout →</button>
+      <div class="trust-badges">
+        <div class="badge">🔒 Secure</div>
+        <div class="badge">📦 Fast Delivery</div>
+        <div class="badge">↩️ Easy Returns</div>
+        <div class="badge">✓ Razorpay</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CHECKOUT PAGE ============ -->
+<div class="page" id="page-checkout">
+
+  <!-- Progress Bar -->
+  <div class="checkout-progress" id="checkout-progress">
+    <div class="progress-step active" id="prog-info">
+      <div class="progress-dot">1</div>
+      <span>Information</span>
+    </div>
+    <div class="progress-line" id="line-1"></div>
+    <div class="progress-step" id="prog-shipping">
+      <div class="progress-dot">2</div>
+      <span>Shipping</span>
+    </div>
+    <div class="progress-line" id="line-2"></div>
+    <div class="progress-step" id="prog-payment">
+      <div class="progress-dot">3</div>
+      <span>Payment</span>
+    </div>
+  </div>
+
+  <div class="checkout-wrap">
+    <div>
+      <div class="checkout-title">Checkout</div>
+      <div class="checkout-steps">
+        <div class="step-tab active" id="tab-info" onclick="goToStep('info')" style="cursor:none">01 — Info</div>
+        <div class="step-tab" id="tab-shipping" onclick="goToStep('shipping')" style="cursor:none">02 — Shipping</div>
+        <div class="step-tab" id="tab-payment" onclick="goToStep('payment')" style="cursor:none">03 — Payment</div>
+      </div>
+
+      <!-- STEP 1: INFO -->
+      <div class="form-section active" id="form-info">
+        <div class="form-row">
+          <div class="form-group">
+            <div class="form-label">First Name</div>
+            <input id="f-fname" class="form-input" placeholder="Rahul" />
+          </div>
+          <div class="form-group">
+            <div class="form-label">Last Name</div>
+            <input id="f-lname" class="form-input" placeholder="Sharma" />
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="form-label">Email Address</div>
+          <input id="f-email" class="form-input" placeholder="rahul@gmail.com" type="email"/>
+        </div>
+        <div class="form-group">
+          <div class="form-label">Phone Number</div>
+          <input id="f-phone" class="form-input" placeholder="+91 9876543210" type="tel"/>
+        </div>
+        <div class="form-group">
+          <div class="form-label">Address Line 1</div>
+          <input id="f-addr1" class="form-input" placeholder="Flat / House No., Building"/>
+        </div>
+        <div class="form-group">
+          <div class="form-label">Address Line 2 <span style="color:var(--mid);font-size:9px;">(Optional)</span></div>
+          <input id="f-addr2" class="form-input" placeholder="Street, Area, Locality"/>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <div class="form-label">City</div>
+            <input id="f-city" class="form-input" placeholder="Mumbai"/>
+          </div>
+          <div class="form-group">
+            <div class="form-label">PIN Code</div>
+            <input id="f-pin" class="form-input" placeholder="400001" maxlength="6"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="form-label">State</div>
+          <select id="f-state" class="form-select">
+            <option value="">Select State</option>
+            <option>Maharashtra</option>
+            <option>Gujarat</option>
+            <option>Karnataka</option>
+            <option>Delhi</option>
+            <option>Tamil Nadu</option>
+            <option>Rajasthan</option>
+            <option>Uttar Pradesh</option>
+            <option>West Bengal</option>
+            <option>Punjab</option>
+            <option>Telangana</option>
+          </select>
+        </div>
+        <div id="info-error" style="display:none; color:#e05a5a; font-size:12px; margin-bottom:16px; padding:12px; border:1px solid rgba(224,90,90,0.3); background:rgba(224,90,90,0.05);">
+          ⚠ Please fill in all required fields correctly.
+        </div>
+        <button class="form-next-btn" onclick="validateInfo()">Continue to Shipping →</button>
+      </div>
+
+      <!-- STEP 2: SHIPPING -->
+      <div class="form-section" id="form-shipping">
+        <div class="section-label" style="margin-bottom:24px">Choose Delivery</div>
+        <div class="shipping-options">
+          <div class="shipping-opt selected" onclick="selectShipping(this)">
+            <div class="shipping-opt-left">
+              <div class="radio-dot checked"></div>
+              <div>
+                <div class="shipping-name">Standard Delivery</div>
+                <div class="shipping-days">5–7 business days · Est. by Mon, 31 Mar</div>
+              </div>
+            </div>
+            <div class="shipping-price" style="color:#6fba6f">Free</div>
+          </div>
+          <div class="shipping-opt" onclick="selectShipping(this)">
+            <div class="shipping-opt-left">
+              <div class="radio-dot"></div>
+              <div>
+                <div class="shipping-name">Express Delivery</div>
+                <div class="shipping-days">2–3 business days · Est. by Wed, 26 Mar</div>
+              </div>
+            </div>
+            <div class="shipping-price">₹99</div>
+          </div>
+          <div class="shipping-opt" onclick="selectShipping(this)">
+            <div class="shipping-opt-left">
+              <div class="radio-dot"></div>
+              <div>
+                <div class="shipping-name">Same Day Delivery</div>
+                <div class="shipping-days">Order before 12 PM · Select cities only</div>
+              </div>
+            </div>
+            <div class="shipping-price">₹199</div>
+          </div>
+        </div>
+        <button class="form-next-btn" onclick="goToStep('payment')">Continue to Payment →</button>
+      </div>
+
+      <!-- STEP 3: PAYMENT -->
+      <div class="form-section" id="form-payment">
+
+        <div class="section-label" style="margin-bottom:16px;">Select Payment Method</div>
+
+        <!-- Method Tabs -->
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:28px;">
+          <button class="pay-method-btn active" onclick="switchPayMethod('upi', this)">
+            <div style="font-size:18px;">📲</div>
+            <div>UPI</div>
+          </button>
+          <button class="pay-method-btn" onclick="switchPayMethod('card', this)">
+            <div style="font-size:18px;">💳</div>
+            <div>Card</div>
+          </button>
+          <button class="pay-method-btn" onclick="switchPayMethod('netbanking', this)">
+            <div style="font-size:18px;">🏦</div>
+            <div>Net Banking</div>
+          </button>
+          <button class="pay-method-btn" onclick="switchPayMethod('cod', this)">
+            <div style="font-size:18px;">💵</div>
+            <div>COD</div>
+          </button>
+        </div>
+
+        <!-- UPI Section -->
+        <div id="pay-upi" class="pay-method-section">
+          <div style="font-size:12px; color:var(--mid); margin-bottom:16px;">Choose your UPI app or enter UPI ID</div>
+          <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap;">
+            <button class="upi-app-btn active" onclick="selectUpiApp(this, 'gpay')">
+              <span style="font-size:22px; font-weight:700;">G</span>
+              <span>GPay</span>
+            </button>
+            <button class="upi-app-btn" onclick="selectUpiApp(this, 'phonepe')">
+              <span style="font-size:20px;">📱</span>
+              <span>PhonePe</span>
+            </button>
+            <button class="upi-app-btn" onclick="selectUpiApp(this, 'paytm')">
+              <span style="font-size:20px; color:#00b9f1; font-weight:800;">P</span>
+              <span>Paytm</span>
+            </button>
+            <button class="upi-app-btn" onclick="selectUpiApp(this, 'bhim')">
+              <span style="font-size:20px;">🏦</span>
+              <span>BHIM</span>
+            </button>
+          </div>
+          <div id="upi-app-selected" style="display:none; padding:14px; background:rgba(51,149,255,0.08); border:1px solid rgba(51,149,255,0.25); font-size:12px; color:#3395ff; margin-bottom:16px;">
+            ✓ <span id="upi-app-name">GPay</span> selected — click Pay to open the app
+          </div>
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
+            <div style="flex:1; height:1px; background:var(--border);"></div>
+            <span style="font-size:10px; color:var(--mid); letter-spacing:2px;">OR ENTER UPI ID</span>
+            <div style="flex:1; height:1px; background:var(--border);"></div>
+          </div>
+          <div class="form-group">
+            <div class="form-label">UPI ID</div>
+            <input id="f-upi" class="form-input" placeholder="mobilenumber@upi or name@bank"/>
+          </div>
+        </div>
+
+        <!-- Card Section -->
+        <div id="pay-card" class="pay-method-section" style="display:none;">
+          <div class="form-group">
+            <div class="form-label">Card Number</div>
+            <input id="f-card" class="form-input" placeholder="4242  4242  4242  4242" maxlength="19" oninput="this.value=this.value.replace(/[^\d\s]/g,'').replace(/(\d{4})/g,'$1 ').trim().slice(0,19)"/>
+          </div>
+          <div class="card-row">
+            <div class="form-group">
+              <div class="form-label">Expiry</div>
+              <input id="f-expiry" class="form-input" placeholder="MM/YY" maxlength="5" oninput="let v=this.value.replace(/\D/g,'');this.value=v.length>=3?v.slice(0,2)+'/'+v.slice(2):v"/>
+            </div>
+            <div class="form-group">
+              <div class="form-label">CVV</div>
+              <input id="f-cvv" class="form-input" placeholder="•••" maxlength="4" type="password"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <div class="form-label">Name on Card</div>
+            <input id="f-cname" class="form-input" placeholder="Rahul Sharma"/>
+          </div>
+        </div>
+
+        <!-- Net Banking Section -->
+        <div id="pay-netbanking" class="pay-method-section" style="display:none;">
+          <div style="font-size:12px; color:var(--mid); margin-bottom:16px;">Select your bank</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px;">
+            <button class="bank-btn active" onclick="selectBank(this)">SBI</button>
+            <button class="bank-btn" onclick="selectBank(this)">HDFC Bank</button>
+            <button class="bank-btn" onclick="selectBank(this)">ICICI Bank</button>
+            <button class="bank-btn" onclick="selectBank(this)">Axis Bank</button>
+            <button class="bank-btn" onclick="selectBank(this)">Kotak Bank</button>
+            <button class="bank-btn" onclick="selectBank(this)">Other Banks</button>
+          </div>
+          <div style="font-size:11px; color:var(--mid);">You'll be redirected to your bank's secure login page.</div>
+        </div>
+
+        <!-- COD Section -->
+        <div id="pay-cod" class="pay-method-section" style="display:none;">
+          <div style="padding:20px; background:rgba(200,169,110,0.08); border:1px solid rgba(200,169,110,0.2); margin-bottom:16px;">
+            <div style="font-size:13px; margin-bottom:8px;">💵 Cash on Delivery</div>
+            <div style="font-size:12px; color:var(--mid); line-height:1.8;">Pay in cash when your order arrives. ₹40 COD handling fee applies.<br>Available for orders up to ₹5,000.</div>
+          </div>
+          <div style="font-size:12px; color:var(--mid);">Your order will be confirmed immediately. Please keep exact change ready.</div>
+        </div>
+
+        <div style="font-size:11px; color:var(--mid); margin-top:20px; margin-bottom:4px; display:flex; align-items:center; gap:8px;">
+          🔒 Secured by <strong style="color:var(--white);">Razorpay</strong> · 256-bit SSL Encrypted
+        </div>
+        <div id="payment-error" style="display:none; color:#e05a5a; font-size:12px; margin-top:12px; padding:12px; border:1px solid rgba(224,90,90,0.3); background:rgba(224,90,90,0.05);">
+          ⚠ Please fill in payment details to proceed.
+        </div>
+        <button class="form-next-btn" onclick="validatePayment()" style="width:100%; padding:18px; font-size:12px; margin-top:20px;">
+          Pay via Razorpay →
+        </button>
+      </div>
+    </div>
+
+    <!-- ORDER SUMMARY SIDEBAR -->
+    <div class="order-sidebar">
+      <div class="sidebar-title">Order Summary</div>
+      <div class="sidebar-item">
+        <div>
+          <div class="sidebar-item-name">Oversized Essential Tee</div>
+          <div class="sidebar-item-meta">M · Qty 1</div>
+        </div>
+        <div class="sidebar-item-price">₹1,299</div>
+      </div>
+      <div class="sidebar-item">
+        <div>
+          <div class="sidebar-item-name">Core Pullover Hoodie</div>
+          <div class="sidebar-item-meta">L · Qty 1</div>
+        </div>
+        <div class="sidebar-item-price">₹2,199</div>
+      </div>
+      <hr class="sidebar-divider"/>
+      <div class="sidebar-total-row"><span>Subtotal</span><span>₹3,498</span></div>
+      <div class="sidebar-total-row"><span>Shipping</span><span style="color:#6fba6f">Free</span></div>
+      <div class="sidebar-total-row"><span>Discount (LUFIT10)</span><span style="color:#6fba6f">−₹350</span></div>
+      <hr class="sidebar-divider"/>
+      <div class="sidebar-grand"><span>Total</span><span>₹3,148</span></div>
+      <div style="margin-top:20px; padding:14px; background:rgba(255,255,255,0.03); border:1px solid var(--border); font-size:11px; color:var(--mid); text-align:center; line-height:1.8;">
+        🔒 256-bit SSL · Powered by Razorpay<br>
+        All major UPI, Cards & Wallets accepted
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SUCCESS PAGE ============ -->
+<div class="page" id="page-success">
+  <div style="padding:120px 48px 80px; max-width:700px; margin:0 auto;">
+    <!-- Success Header -->
+    <div style="text-align:center; margin-bottom:56px;">
+      <div class="success-icon">✓</div>
+      <div class="order-num" id="success-order-num">Order #LF-2025-00847</div>
+      <div class="success-title">Order Confirmed!</div>
+      <div class="success-sub">
+        Thank you for shopping with LUFIT. Your order has been placed and will be dispatched within 24 hours.
+        A confirmation has been sent to your email.
+      </div>
+      <div class="success-actions">
+        <button class="btn-primary" onclick="showPage('home')">Continue Shopping</button>
+        <button class="btn-ghost" onclick="showPage('tracking')">Track My Order →</button>
+      </div>
+    </div>
+
+    <!-- Ordered Items Summary -->
+    <div style="border:1px solid var(--border); padding:28px; margin-bottom:32px;">
+      <div style="font-size:10px; letter-spacing:4px; text-transform:uppercase; color:var(--accent); margin-bottom:20px;">Items Ordered</div>
+      <div id="success-items"></div>
+      <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;"/>
+      <div style="display:flex; justify-content:space-between; font-family:'Cormorant Garamond'; font-size:20px;">
+        <span>Total Paid</span><span id="success-total">₹0</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TRACKING PAGE ============ -->
+<div class="page" id="page-tracking">
+  <div style="padding:120px 48px 80px; max-width:680px; margin:0 auto;">
+    <div style="margin-bottom:40px;">
+      <div class="section-label">Live Tracking</div>
+      <div style="font-family:'Bebas Neue'; font-size:52px; letter-spacing:2px; margin-bottom:8px;">Track Order</div>
+      <div id="tracking-order-num" style="font-size:12px; color:var(--mid); letter-spacing:2px;">Order #LF-2025-00847</div>
+    </div>
+
+    <!-- Tracking Timeline -->
+    <div style="position:relative; padding-left:40px; margin-bottom:48px;">
+      <!-- vertical line -->
+      <div style="position:absolute; left:11px; top:12px; bottom:12px; width:2px; background:rgba(255,255,255,0.08);"></div>
+      <div style="position:absolute; left:11px; top:12px; width:2px; background:var(--accent); transition:height 1s ease;" id="tracking-line"></div>
+
+      <!-- Step 1: Order Placed -->
+      <div class="track-step done" id="ts-1">
+        <div class="track-dot done-dot"></div>
+        <div class="track-content">
+          <div class="track-title">Order Placed</div>
+          <div class="track-time" id="ts-1-time">Today, just now</div>
+          <div class="track-desc">Your order has been received and confirmed.</div>
+        </div>
+      </div>
+
+      <!-- Step 2: Processing -->
+      <div class="track-step active" id="ts-2">
+        <div class="track-dot active-dot"></div>
+        <div class="track-content">
+          <div class="track-title">Processing</div>
+          <div class="track-time">Est. within 12 hours</div>
+          <div class="track-desc">Our team is packing your order with care.</div>
+        </div>
+      </div>
+
+      <!-- Step 3: Dispatched -->
+      <div class="track-step" id="ts-3">
+        <div class="track-dot pending-dot"></div>
+        <div class="track-content">
+          <div class="track-title">Dispatched</div>
+          <div class="track-time">Est. Tomorrow</div>
+          <div class="track-desc">Your order will be handed to the courier.</div>
+        </div>
+      </div>
+
+      <!-- Step 4: Out for Delivery -->
+      <div class="track-step" id="ts-4">
+        <div class="track-dot pending-dot"></div>
+        <div class="track-content">
+          <div class="track-title">Out for Delivery</div>
+          <div class="track-time">Est. in 3–5 days</div>
+          <div class="track-desc">Your order is with the delivery partner.</div>
+        </div>
+      </div>
+
+      <!-- Step 5: Delivered -->
+      <div class="track-step" id="ts-5">
+        <div class="track-dot pending-dot"></div>
+        <div class="track-content">
+          <div class="track-title">Delivered</div>
+          <div class="track-time">Est. in 5–7 days</div>
+          <div class="track-desc">Package delivered to your address.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delivery Info Box -->
+    <div style="border:1px solid var(--border); padding:24px; margin-bottom:32px; display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+      <div>
+        <div style="font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--mid); margin-bottom:8px;">Delivering To</div>
+        <div style="font-size:13px; line-height:1.8;" id="track-address">Rahul Sharma<br>Mumbai, Maharashtra<br>400001</div>
+      </div>
+      <div>
+        <div style="font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--mid); margin-bottom:8px;">Courier Partner</div>
+        <div style="font-size:13px;">Delhivery Express</div>
+        <div style="font-size:11px; color:var(--mid); margin-top:4px;">AWB: DL8291047382</div>
+        <div style="margin-top:10px; font-size:11px; color:var(--accent); cursor:none;">Copy Tracking No. →</div>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:16px;">
+      <button class="btn-primary" onclick="showPage('home')">Continue Shopping</button>
+      <button class="btn-ghost" onclick="showPage('success')">← Back to Order</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ LOOKBOOK PAGE ============ -->
+<div class="page" id="page-lookbook">
+  <div style="padding:120px 48px 80px;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:64px;">
+      <div>
+        <div class="section-label">SS 2025</div>
+        <div style="font-family:'Bebas Neue'; font-size:clamp(48px,7vw,96px); letter-spacing:2px; line-height:0.9;">
+          THE<br><em style="font-family:'Cormorant Garamond'; font-style:italic; color:rgba(245,245,240,0.4);">streets</em><br>LOOKBOOK
+        </div>
+      </div>
+      <button class="btn-ghost" onclick="showPage('home')" style="height:fit-content;">← Back to Home</button>
+    </div>
+
+    <!-- Full width editorial -->
+    <div style="width:100%; aspect-ratio:21/9; background:linear-gradient(135deg,#111,#1e1e1e); margin-bottom:3px; overflow:hidden; position:relative;">
+      <div style="position:absolute; bottom:40px; left:48px;">
+        <div style="font-size:10px; letter-spacing:4px; text-transform:uppercase; color:var(--accent); margin-bottom:8px;">Campaign 01</div>
+        <div style="font-family:'Bebas Neue'; font-size:36px; letter-spacing:2px;">Class. Comfort. Confidence.</div>
+      </div>
+    </div>
+
+    <!-- 2 col -->
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:3px; margin-bottom:3px;">
+      <div style="aspect-ratio:4/5; background:linear-gradient(160deg,#1a1a1a,#0f0f0f); position:relative; overflow:hidden;">
+        <div style="position:absolute; bottom:28px; left:28px;">
+          <div style="font-size:10px; letter-spacing:3px; color:var(--accent); margin-bottom:6px;">Look 01</div>
+          <div style="font-family:'Bebas Neue'; font-size:22px; letter-spacing:1px;">Oversized Essential Tee</div>
+          <button class="btn-primary" style="margin-top:12px; padding:10px 24px; font-size:10px;" onclick="openProduct('tee')">Shop This Look</button>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-rows:1fr 1fr; gap:3px;">
+        <div style="background:linear-gradient(160deg,#181818,#111); display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;">
+          <div style="font-family:'Bebas Neue'; font-size:48px; color:rgba(255,255,255,0.04); letter-spacing:6px;"</div>
+          <div style="position:absolute; bottom:20px; left:24px;">
+            <div style="font-size:10px; letter-spacing:3px; color:var(--accent); margin-bottom:4px;">Look 02</div>
+            <div style="font-family:'Bebas Neue'; font-size:18px; letter-spacing:1px;">Core Pullover Hoodie</div>
+            <button class="btn-ghost" style="margin-top:8px; padding:8px 20px; font-size:10px;" onclick="openProduct('hoodie')">Shop →</button>
+          </div>
+        </div>
+        <div style="background:linear-gradient(160deg,#161616,#0d0d0d); display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;">
+          <div style="font-family:'Bebas Neue'; font-size:48px; color:rgba(255,255,255,0.04); letter-spacing:6px;"</div>
+          <div style="position:absolute; bottom:20px; left:24px;">
+            <div style="font-size:10px; letter-spacing:3px; color:var(--accent); margin-bottom:4px;">Look 03</div>
+            <div style="font-family:'Bebas Neue'; font-size:18px; letter-spacing:1px;">Street Cargo Pants</div>
+            <button class="btn-ghost" style="margin-top:8px; padding:8px 20px; font-size:10px;" onclick="openProduct('cargo')">Shop →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 col -->
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:3px; margin-bottom:64px;">
+      <div style="aspect-ratio:3/4; background:linear-gradient(160deg,#1c1c1c,#111); display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;">
+        <div style="font-family:'Bebas Neue'; font-size:40px; color:rgba(255,255,255,0.04);"</div>
+        <div style="position:absolute; bottom:20px; left:20px;">
+          <div style="font-size:9px; letter-spacing:3px; color:var(--accent);">Look 04</div>
+          <div style="font-family:'Bebas Neue'; font-size:16px;">Utility Bomber</div>
+          <button class="btn-ghost" style="margin-top:8px; padding:8px 16px; font-size:10px;" onclick="openProduct('jacket')">Shop →</button>
+        </div>
+      </div>
+      <div style="aspect-ratio:3/4; background:linear-gradient(160deg,#191919,#0f0f0f); display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;">
+        <div style="font-family:'Bebas Neue'; font-size:40px; color:rgba(255,255,255,0.04);"</div>
+        <div style="position:absolute; bottom:20px; left:20px;">
+          <div style="font-size:9px; letter-spacing:3px; color:var(--accent);">Look 05</div>
+          <div style="font-family:'Bebas Neue'; font-size:16px;">Monochrome Set</div>
+          <button class="btn-ghost" style="margin-top:8px; padding:8px 16px; font-size:10px;" onclick="openProduct('tee')">Shop →</button>
+        </div>
+      </div>
+      <div style="aspect-ratio:3/4; background:linear-gradient(160deg,#171717,#0d0d0d); display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;">
+        <div style="font-family:'Bebas Neue'; font-size:40px; color:rgba(255,255,255,0.04);"</div>
+        <div style="position:absolute; bottom:20px; left:20px;">
+          <div style="font-size:9px; letter-spacing:3px; color:var(--accent);">Look 06</div>
+          <div style="font-family:'Bebas Neue'; font-size:16px;">Street Edit</div>
+          <button class="btn-ghost" style="margin-top:8px; padding:8px 16px; font-size:10px;" onclick="openProduct('cargo')">Shop →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom CTA -->
+    <div style="text-align:center; padding:48px; border:1px solid var(--border);">
+      <div style="font-family:'Cormorant Garamond'; font-size:clamp(28px,3vw,44px); font-weight:300; margin-bottom:16px;">
+        Every piece tells a story.<br><em style="color:rgba(245,245,240,0.4);">What's yours?</em>
+      </div>
+      <div style="font-size:12px; color:var(--mid); margin-bottom:32px; letter-spacing:1px;">Shop the full collection at lufit.in</div>
+      <div style="display:flex; gap:16px; justify-content:center;">
+        <button class="btn-primary" onclick="showPage('home')">Shop All</button>
+        <a href="https://www.instagram.com/lufit.in" target="_blank" style="text-decoration:none;">
+          <button class="btn-ghost">Follow on Instagram</button>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RAZORPAY MOCK MODAL -->
+<div class="rz-overlay" id="rzOverlay">
+  <div class="rz-modal">
+    <div class="rz-header">
+      <div class="rz-logo">
+        <div class="rz-logo-icon">R</div>
+        <div>
+          <div class="rz-brand">Razorpay</div>
+          <div class="rz-secure">🔒 Secure Payment</div>
+        </div>
+      </div>
+      <div class="rz-amount-block">
+        <div class="rz-amount-label">Pay</div>
+        <div class="rz-amount-val">₹3,148</div>
+      </div>
+    </div>
+    <div class="rz-body">
+      <div class="rz-method-tabs">
+        <div class="rz-tab active" onclick="rzTab(this)">UPI</div>
+        <div class="rz-tab" onclick="rzTab(this)">Cards</div>
+        <div class="rz-tab" onclick="rzTab(this)">Net Banking</div>
+        <div class="rz-tab" onclick="rzTab(this)">Wallets</div>
+        <div class="rz-tab" onclick="rzTab(this)">COD</div>
+      </div>
+      <div class="rz-upi-section">
+        <div style="font-size:12px; color:#666; margin-bottom:12px; font-weight:500;">Pay via UPI App</div>
+        <div class="rz-upi-apps">
+          <div class="rz-app-btn selected" onclick="selectApp(this)">
+            <div class="rz-app-icon">G</div>
+            <div class="rz-app-name">GPay</div>
+          </div>
+          <div class="rz-app-btn" onclick="selectApp(this)">
+            <div class="rz-app-icon">📱</div>
+            <div class="rz-app-name">PhonePe</div>
+          </div>
+          <div class="rz-app-btn" onclick="selectApp(this)">
+            <div class="rz-app-icon" style="color:#00b9f1; font-weight:800;">P</div>
+            <div class="rz-app-name">Paytm</div>
+          </div>
+          <div class="rz-app-btn" onclick="selectApp(this)">
+            <div class="rz-app-icon">🏦</div>
+            <div class="rz-app-name">BHIM</div>
+          </div>
+        </div>
+        <div class="rz-divider">or enter UPI ID</div>
+        <input class="rz-input" placeholder="mobilenumber@upi or name@bank" />
+        <button class="rz-pay-btn" onclick="rzPay()">Pay ₹3,148</button>
+        <div class="rz-footer-note">🔒 Your payment is secured by Razorpay</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ======== STATE ========
+  const PRODUCTS = {
+    tee:    { id:'tee',    name:'Oversized Essential Tee',  label:'TEE',    price:1299, collection:'Core Series' },
+    cargo:  { id:'cargo',  name:'Street Cargo Pants',       label:'CARGO',  price:2499, collection:'Street Edit' },
+    hoodie: { id:'hoodie', name:'Core Pullover Hoodie',     label:'HOODIE', price:2199, collection:'Core Series' },
+    jacket: { id:'jacket', name:'Utility Bomber Jacket',    label:'JACKET', price:3899, collection:'Street Edit' },
+  };
+  let cart = []; // { product, size, qty }
+  let currentProduct = PRODUCTS.tee;
+  let currentSize = 'M';
+  let currentQty = 1;
+  let lastOrderNum = '';
+
+  // ======== CURSOR ========
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx=0, my=0, rx=0, ry=0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.transform = `translate(${mx-5}px, ${my-5}px)`;
+  });
+  setInterval(()=>{ rx += (mx-rx)*0.12; ry += (my-ry)*0.12; ring.style.transform=`translate(${rx-18}px,${ry-18}px)`; },16);
+
+  // ======== ROUTING ========
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-'+name).classList.add('active');
+    window.scrollTo(0,0);
+    if(name === 'cart') renderCart();
+    if(name === 'tracking') renderTracking();
+    if(name === 'checkout') setTimeout(()=>goToStep('info'), 50);
+  }
+
+  // ======== PRODUCT PAGE ========
+  function openProduct(productId) {
+    currentProduct = PRODUCTS[productId] || PRODUCTS.tee;
+    currentQty = 1;
+    currentSize = 'M';
+    document.getElementById('qty').textContent = 1;
+    // update displayed product info
+    document.getElementById('prod-name').innerHTML = currentProduct.name.replace(' ', '<br>');
+    document.getElementById('prod-collection').textContent = 'Lufit · ' + currentProduct.collection;
+    document.getElementById('prod-price').textContent = '₹' + currentProduct.price.toLocaleString('en-IN');
+    // reset size buttons
+    document.querySelectorAll('.size-btn:not(.sold)').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.size-btn').forEach(b => { if(b.textContent==='M') b.classList.add('active'); });
+    // reset pincode
+    document.getElementById('pincodeInput').value = '';
+    document.getElementById('pincodeResult').style.display = 'none';
+    showPage('product');
+  }
+
+  function changeQty(d) {
+    currentQty = Math.max(1, currentQty + d);
+    document.getElementById('qty').textContent = currentQty;
+  }
+
+  // SIZE BUTTONS
+  document.querySelectorAll('.size-btn:not(.sold)').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      currentSize = this.textContent.trim();
+    });
+  });
+
+  // THUMBNAILS
+  document.querySelectorAll('.thumb').forEach(t => {
+    t.addEventListener('click', function() {
+      document.querySelectorAll('.thumb').forEach(x => x.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // ======== CART LOGIC ========
+  function addToCart() {
+    const existing = cart.find(i => i.product.id === currentProduct.id && i.size === currentSize);
+    if(existing) { existing.qty += currentQty; }
+    else { cart.push({ product: currentProduct, size: currentSize, qty: currentQty }); }
+    updateCartCount();
+    showToast('Added to cart — ' + currentProduct.name);
+  }
+
+  function removeFromCart(productId, size) {
+    cart = cart.filter(i => !(i.product.id === productId && i.size === size));
+    renderCart();
+    updateCartCount();
+  }
+
+  function updateCartCount() {
+    const total = cart.reduce((s, i) => s + i.qty, 0);
+    document.getElementById('cartCount').textContent = total;
+  }
+
+  let appliedCoupon = null;
+  const COUPONS = { 'LUFIT10': 10, 'LUFIT20': 20, 'WELCOME': 15 };
+
+  function applyCoupon() {
+    const code = document.getElementById('coupon-input').value.trim().toUpperCase();
+    const msg = document.getElementById('coupon-msg');
+    if(COUPONS[code]) {
+      appliedCoupon = { code, pct: COUPONS[code] };
+      msg.style.display = 'block';
+      msg.style.background = 'rgba(111,186,111,0.1)';
+      msg.style.border = '1px solid rgba(111,186,111,0.3)';
+      msg.style.color = '#6fba6f';
+      msg.textContent = `✓ Coupon "${code}" applied — ${COUPONS[code]}% off!`;
+    } else if(code === '') {
+      appliedCoupon = null;
+      msg.style.display = 'block';
+      msg.style.background = 'rgba(224,90,90,0.05)';
+      msg.style.border = '1px solid rgba(224,90,90,0.3)';
+      msg.style.color = '#e05a5a';
+      msg.textContent = '⚠ Please enter a coupon code.';
+    } else {
+      appliedCoupon = null;
+      msg.style.display = 'block';
+      msg.style.background = 'rgba(224,90,90,0.05)';
+      msg.style.border = '1px solid rgba(224,90,90,0.3)';
+      msg.style.color = '#e05a5a';
+      msg.textContent = `⚠ Invalid coupon code "${code}". Try LUFIT10.`;
+    }
+    renderCart();
+  }
+
+  function cartSubtotal() {
+    return cart.reduce((s, i) => s + i.product.price * i.qty, 0);
+  }
+
+  function renderCart() {
+    const list = document.getElementById('cart-items-list');
+    const empty = document.getElementById('cart-empty');
+    const summary = document.getElementById('cart-summary');
+    const title = document.getElementById('cart-title');
+    const total = cart.reduce((s,i)=>s+i.qty,0);
+
+    title.textContent = `Your Cart (${total})`;
+
+    if(cart.length === 0) {
+      list.innerHTML = '';
+      empty.style.display = 'block';
+      summary.style.display = 'none';
+      return;
+    }
+    empty.style.display = 'none';
+    summary.style.display = 'block';
+
+    list.innerHTML = cart.map(item => `
+      <div class="cart-item">
+        <div class="cart-item-img"></div>
+        <div>
+          <div class="cart-item-name">${item.product.name}</div>
+          <div class="cart-item-meta">Size: ${item.size} · Qty: ${item.qty}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:12px;">
+          <div class="cart-item-price">₹${(item.product.price * item.qty).toLocaleString('en-IN')}</div>
+          <button onclick="removeFromCart('${item.product.id}','${item.size}')"
+            style="background:none;border:none;color:var(--mid);font-size:10px;letter-spacing:2px;text-transform:uppercase;cursor:none;text-decoration:underline;">Remove</button>
+        </div>
+      </div>
+    `).join('');
+
+    const sub = cartSubtotal();
+    // Free shipping above ₹999
+    const shipping = sub >= 999 ? 0 : 99;
+    const shippingEl = document.getElementById('cart-shipping');
+    shippingEl.textContent = shipping === 0 ? 'Free' : '₹99';
+    shippingEl.style.color = shipping === 0 ? '#6fba6f' : 'var(--white)';
+
+    // Coupon discount
+    let disc = 0;
+    const discRow = document.getElementById('discount-row');
+    if(appliedCoupon) {
+      disc = Math.round(sub * appliedCoupon.pct / 100);
+      discRow.style.display = 'flex';
+      document.getElementById('discount-label').textContent = `Discount (${appliedCoupon.code})`;
+      document.getElementById('cart-discount').textContent = '−₹' + disc.toLocaleString('en-IN');
+    } else {
+      discRow.style.display = 'none';
+    }
+
+    const final = sub + shipping - disc;
+    document.getElementById('cart-subtotal').textContent = '₹' + sub.toLocaleString('en-IN');
+    document.getElementById('cart-total').textContent = '₹' + final.toLocaleString('en-IN');
+
+    syncCheckoutSidebar(sub, disc, shipping, final);
+  }
+
+  function syncCheckoutSidebar(sub, disc, shipping, final) {
+    const grandEl = document.querySelector('.sidebar-grand span:last-child');
+    if(grandEl) grandEl.textContent = '₹'+final.toLocaleString('en-IN');
+    const rzAmount = document.querySelector('.rz-amount-val');
+    if(rzAmount) rzAmount.textContent = '₹'+final.toLocaleString('en-IN');
+    const rzPayBtn = document.querySelector('.rz-pay-btn');
+    if(rzPayBtn) rzPayBtn.textContent = `Pay ₹${final.toLocaleString('en-IN')}`;
+  }
+
+  function buyNow() {
+    const existing = cart.find(i => i.product.id === currentProduct.id && i.size === currentSize);
+    if(existing) { existing.qty += currentQty; }
+    else { cart.push({ product: currentProduct, size: currentSize, qty: currentQty }); }
+    updateCartCount();
+    showPage('checkout');
+  }
+
+  // ======== CHECKOUT ========
+  function placeOrder() {
+    lastOrderNum = 'LF-2025-' + Math.floor(10000 + Math.random()*90000);
+    document.getElementById('success-order-num').textContent = 'Order #' + lastOrderNum;
+    const sub = cartSubtotal();
+    const disc = Math.round(sub * 0.1);
+    const final = sub - disc;
+    // if cart is empty (e.g. demo flow without adding items), show a fallback
+    const itemsHtml = cart.length > 0
+      ? cart.map(i => `
+          <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;">
+            <span>${i.product.name} <span style="color:var(--mid);">× ${i.qty} · ${i.size}</span></span>
+            <span>₹${(i.product.price*i.qty).toLocaleString('en-IN')}</span>
+          </div>`).join('')
+      : `<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;">
+           <span>Oversized Essential Tee <span style="color:var(--mid);">× 1 · M</span></span>
+           <span>₹1,299</span>
+         </div>`;
+    document.getElementById('success-items').innerHTML = itemsHtml;
+    document.getElementById('success-total').textContent = final > 0 ? '₹' + final.toLocaleString('en-IN') : '₹1,169';
+    cart = [];
+    updateCartCount();
+    document.getElementById('rzOverlay').classList.remove('open');
+    showPage('success');
+  }
+
+  // ======== TRACKING ========
+  function renderTracking() {
+    if(lastOrderNum) {
+      document.getElementById('tracking-order-num').textContent = 'Order #' + lastOrderNum;
+    }
+    // animate the accent line to show progress at step 2 (Processing)
+    setTimeout(()=>{
+      const line = document.getElementById('tracking-line');
+      if(line) line.style.height = '120px';
+    }, 300);
+  }
+
+  // ======== VALIDATION ========
+  function markField(id, valid, msg) {
+    const el = document.getElementById(id);
+    if(!el) return;
+    // remove old error msg
+    const oldMsg = el.parentNode.querySelector('.field-error');
+    if(oldMsg) oldMsg.remove();
+    if(valid) {
+      el.classList.remove('error');
+    } else {
+      el.classList.add('error');
+      if(msg) {
+        const span = document.createElement('div');
+        span.className = 'field-error';
+        span.style.cssText = 'color:#e05a5a;font-size:11px;margin-top:5px;';
+        span.textContent = '⚠ ' + msg;
+        el.parentNode.appendChild(span);
+      }
+    }
+  }
+
+  function validateInfo() {
+    const fname = document.getElementById('f-fname').value.trim();
+    const lname = document.getElementById('f-lname').value.trim();
+    const email = document.getElementById('f-email').value.trim();
+    const phone = document.getElementById('f-phone').value.trim();
+    const addr1 = document.getElementById('f-addr1').value.trim();
+    const city  = document.getElementById('f-city').value.trim();
+    const pin   = document.getElementById('f-pin').value.trim();
+    const state = document.getElementById('f-state').value;
+
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    const phoneOk = /^[+]?[\d\s-]{10,13}$/.test(phone);
+    const pinOk   = /^\d{6}$/.test(pin);
+
+    markField('f-fname', fname,    'First name is required');
+    markField('f-lname', lname,    'Last name is required');
+    markField('f-email', emailOk,  'Enter a valid email address');
+    markField('f-phone', phoneOk,  'Enter a valid 10-digit phone number');
+    markField('f-addr1', addr1,    'Address is required');
+    markField('f-city',  city,     'City is required');
+    markField('f-pin',   pinOk,    'Enter a valid 6-digit PIN code');
+    markField('f-state', state,    'Please select your state');
+
+    const allOk = fname && lname && emailOk && phoneOk && addr1 && city && pinOk && state;
+    document.getElementById('info-error').style.display = allOk ? 'none' : 'block';
+
+    if(!allOk) {
+      const firstErr = document.querySelector('#form-info .error');
+      if(firstErr) firstErr.scrollIntoView({ behavior:'smooth', block:'center' });
+      return;
+    }
+    goToStep('shipping');
+  }
+
+  // ======== PAYMENT METHOD SWITCHING ========
+  let currentPayMethod = 'upi';
+  let currentUpiApp = 'gpay';
+
+  function switchPayMethod(method, btn) {
+    currentPayMethod = method;
+    document.querySelectorAll('.pay-method-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.pay-method-section').forEach(s => s.style.display = 'none');
+    document.getElementById('pay-' + method).style.display = 'block';
+    document.getElementById('payment-error').style.display = 'none';
+  }
+
+  function selectUpiApp(btn, app) {
+    currentUpiApp = app;
+    document.querySelectorAll('.upi-app-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const nameMap = { gpay:'GPay', phonepe:'PhonePe', paytm:'Paytm', bhim:'BHIM' };
+    document.getElementById('upi-app-name').textContent = nameMap[app];
+    document.getElementById('upi-app-selected').style.display = 'block';
+    // clear UPI ID field
+    document.getElementById('f-upi').value = '';
+  }
+
+  function selectBank(btn) {
+    document.querySelectorAll('.bank-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function validatePayment() {
+    const errEl = document.getElementById('payment-error');
+    errEl.style.display = 'none';
+
+    if(currentPayMethod === 'upi') {
+      const upiId = document.getElementById('f-upi').value.trim();
+      // valid if an app is selected OR a UPI ID is entered
+      if(!currentUpiApp && !upiId) {
+        errEl.textContent = '⚠ Please select a UPI app or enter your UPI ID.';
+        errEl.style.display = 'block';
+        return;
+      }
+      if(upiId && !/^[\w.\-]+@[\w]+$/.test(upiId)) {
+        markField('f-upi', false, 'Enter a valid UPI ID (e.g. name@upi)');
+        errEl.textContent = '⚠ Enter a valid UPI ID.';
+        errEl.style.display = 'block';
+        return;
+      }
+      openRazorpay(currentUpiApp ? currentUpiApp.charAt(0).toUpperCase() + currentUpiApp.slice(1) : 'UPI');
+
+    } else if(currentPayMethod === 'card') {
+      const cardNum = (document.getElementById('f-card') ? document.getElementById('f-card').value : '').replace(/\s/g,'');
+      const expiry  = document.getElementById('f-expiry') ? document.getElementById('f-expiry').value.trim() : '';
+      const cvv     = document.getElementById('f-cvv') ? document.getElementById('f-cvv').value.trim() : '';
+      const cname   = document.getElementById('f-cname') ? document.getElementById('f-cname').value.trim() : '';
+      const cardOk   = /^\d{16}$/.test(cardNum);
+      const expiryOk = /^\d{2}\/\d{2}$/.test(expiry);
+      const cvvOk    = /^\d{3,4}$/.test(cvv);
+      markField('f-card',   cardOk,   'Enter a valid 16-digit card number');
+      markField('f-expiry', expiryOk, 'Format: MM/YY');
+      markField('f-cvv',    cvvOk,    'Enter 3 or 4 digit CVV');
+      markField('f-cname',  cname,    'Name on card is required');
+      if(!cardOk || !expiryOk || !cvvOk || !cname) {
+        errEl.textContent = '⚠ Please enter valid card details.';
+        errEl.style.display = 'block';
+        return;
+      }
+      openRazorpay('Card');
+
+    } else if(currentPayMethod === 'netbanking') {
+      const activeBank = document.querySelector('.bank-btn.active');
+      if(!activeBank) {
+        errEl.textContent = '⚠ Please select your bank.';
+        errEl.style.display = 'block';
+        return;
+      }
+      openRazorpay('NetBanking');
+
+    } else if(currentPayMethod === 'cod') {
+      // COD — no validation needed, place order directly
+      placeOrder();
+    }
+  }
+
+
+
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'), 2500);
+  }
+
+  // ======== PINCODE ========
+  function checkPincode() {
+    const val = document.getElementById('pincodeInput').value;
+    const res = document.getElementById('pincodeResult');
+    if(val.length === 6) { res.style.display = 'block'; }
+  }
+
+  // ======== PROGRESS BAR ========
+  function updateProgress(step) {
+    const steps = ['info','shipping','payment'];
+    const idx = steps.indexOf(step);
+    steps.forEach((s,i)=>{
+      const el = document.getElementById('prog-'+s);
+      if(!el) return;
+      if(i<idx){ el.className='progress-step done'; el.querySelector('.progress-dot').textContent='✓'; }
+      else if(i===idx){ el.className='progress-step active'; el.querySelector('.progress-dot').textContent=i+1; }
+      else{ el.className='progress-step'; el.querySelector('.progress-dot').textContent=i+1; }
+    });
+    const l1 = document.getElementById('line-1');
+    const l2 = document.getElementById('line-2');
+    if(l1) l1.className = idx>=2 ? 'progress-line done' : 'progress-line';
+    if(l2) l2.className = idx>=3 ? 'progress-line done' : 'progress-line';
+  }
+
+  function goToStep(step) {
+    const steps = ['info','shipping','payment'];
+    const cur = steps.indexOf(step);
+    steps.forEach((s,i)=>{
+      const tab = document.getElementById('tab-'+s);
+      const form = document.getElementById('form-'+s);
+      if(!tab || !form) return;
+      form.removeAttribute('style'); // clear any inline display overrides
+      if(i < cur){
+        tab.className='step-tab done';
+        form.classList.remove('active');
+      } else if(i === cur){
+        tab.className='step-tab active';
+        form.classList.add('active');
+      } else {
+        tab.className='step-tab';
+        form.classList.remove('active');
+      }
+    });
+    updateProgress(step);
+    window.scrollTo(0,0);
+  }
+
+  // ======== SHIPPING SELECT ========
+  function selectShipping(el) {
+    document.querySelectorAll('.shipping-opt').forEach(o=>{
+      o.classList.remove('selected');
+      o.querySelector('.radio-dot').classList.remove('checked');
+    });
+    el.classList.add('selected');
+    el.querySelector('.radio-dot').classList.add('checked');
+  }
+
+  // ======== RAZORPAY MODAL ========
+  function openRazorpay(app) {
+    // sync amount
+    const sub = cartSubtotal();
+    const final = sub > 0 ? sub - Math.round(sub * 0.1) : 3148;
+    const rzAmount = document.querySelector('.rz-amount-val');
+    if(rzAmount) rzAmount.textContent = '₹' + final.toLocaleString('en-IN');
+    const rzPayBtn = document.querySelector('.rz-pay-btn');
+    if(rzPayBtn) rzPayBtn.textContent = 'Pay ₹' + final.toLocaleString('en-IN');
+
+    // if a specific app was clicked, pre-select UPI tab and highlight that app
+    if(app) {
+      document.querySelectorAll('.rz-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.rz-tab')[0].classList.add('active'); // UPI tab
+      document.querySelectorAll('.rz-app-btn').forEach(btn => {
+        btn.classList.remove('selected');
+        if(btn.querySelector('.rz-app-name') && btn.querySelector('.rz-app-name').textContent === app) {
+          btn.classList.add('selected');
+        }
+      });
+    }
+
+    document.getElementById('rzOverlay').classList.add('open');
+  }
+  function buyNow() {
+    const existing = cart.find(i => i.product.id === currentProduct.id && i.size === currentSize);
+    if(existing) { existing.qty += currentQty; }
+    else { cart.push({ product: currentProduct, size: currentSize, qty: currentQty }); }
+    updateCartCount();
+    openRazorpay();
+  }
+  document.getElementById('rzOverlay').addEventListener('click', function(e){
+    if(e.target===this) this.classList.remove('open');
+  });
+  function rzTab(el) {
+    document.querySelectorAll('.rz-tab').forEach(t=>t.classList.remove('active'));
+    el.classList.add('active');
+  }
+  function selectApp(el) {
+    document.querySelectorAll('.rz-app-btn').forEach(a=>a.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+  function rzPay() { placeOrder(); }
+
+  // ======== WIRE UP PRODUCT CARDS ON HOME ========
+  document.querySelectorAll('.product-card').forEach((card, i) => {
+    const ids = ['tee','cargo','hoodie','jacket'];
+    card.onclick = () => openProduct(ids[i] || 'tee');
+  });
+  document.querySelectorAll('.collection-card').forEach(card => {
+    card.onclick = () => openProduct('tee');
+  });
+
+  // init cart count
+  updateCartCount();
+</script>
+</body>
+</html>
